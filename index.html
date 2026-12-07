@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Đánh Giá Mức Độ Phù Hợp Nghề Nghiệp - SGK Kết Nối Tri Thức</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            background-color: #eef2f6;
+            color: #1e293b;
+        }
+
+        /* Bảng chuẩn phong cách SGK Kết nối tri thức với cuộc sống */
+        .sgk-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1.5px solid #26a69a;
+            background-color: #ffffff;
+            position: relative;
+        }
+
+        .sgk-table th,
+        .sgk-table td {
+            border: 1.5px solid #26a69a;
+            padding: 8px 10px;
+            vertical-align: middle;
+        }
+
+        .sgk-header-bg {
+            background-color: #c8eef3;
+            color: #0f172a;
+        }
+
+        /* Watermark chìm giữa bảng giống SGK */
+        .sgk-watermark {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            user-select: none;
+            opacity: 0.045;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        /* Ô nhập trực tiếp dạng đường chấm / gạch mờ hòa vào giấy SGK */
+        .dotted-input {
+            background: transparent;
+            border: none;
+            border-bottom: 1.5px dotted #475569;
+            padding: 1px 4px;
+            color: #0f4c81;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.15s ease;
+        }
+
+        .dotted-input:focus {
+            border-bottom: 1.5px solid #00838f;
+            background-color: rgba(200, 238, 243, 0.25);
+        }
+
+        /* Ô nhập trong từng ô bảng (thay cho dấu ?) */
+        .cell-input {
+            width: 100%;
+            background-color: rgba(240, 253, 250, 0.65);
+            border: 1px dashed #80cbc4;
+            border-radius: 4px;
+            padding: 4px 7px;
+            font-size: 13px;
+            color: #0f4c81;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.15s ease;
+            resize: none;
+        }
+
+        .cell-input::placeholder {
+            color: #94a3b8;
+            font-weight: 400;
+            font-style: italic;
+        }
+
+        .cell-input:focus {
+            background-color: #ffffff;
+            border: 1px solid #00838f;
+            box-shadow: 0 0 0 2px rgba(0, 131, 143, 0.12);
+        }
+
+        /* Ô chọn cột (3) và (4) trực tiếp trên bảng */
+        .check-cell {
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+            user-select: none;
+        }
+
+        .check-cell:hover {
+            background-color: #e0f7fa;
+        }
+
+        .check-box-circle {
+            width: 34px;
+            height: 34px;
+            margin: 0 auto;
+            border-radius: 6px;
+            border: 1.5px dashed #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+            transition: all 0.15s ease;
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .check-cell:hover .check-box-circle {
+            border-color: #00838f;
+            transform: scale(1.05);
+        }
+
+        .check-box-circle.active-match {
+            background-color: #059669;
+            border: 1.5px solid #047857;
+            color: #ffffff;
+            box-shadow: 0 2px 5px rgba(5, 150, 105, 0.25);
+        }
+
+        .check-box-circle.active-unmatch {
+            background-color: #e11d48;
+            border: 1.5px solid #be123c;
+            color: #ffffff;
+            box-shadow: 0 2px 5px rgba(225, 29, 72, 0.25);
+        }
+
+        /* Tối ưu khi in ấn A4 / Xuất PDF giữ nguyên 100% trang SGK */
+        @media print {
+            body {
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .sgk-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+            .cell-input {
+                border: none !important;
+                background: transparent !important;
+                padding: 1px 0 !important;
+                color: #000000 !important;
+            }
+            .cell-input::placeholder {
+                color: transparent !important;
+            }
+            .check-box-circle {
+                border: none !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                width: auto !important;
+                height: auto !important;
+            }
+            .check-box-circle.active-match {
+                color: #047857 !important;
+            }
+            .check-box-circle.active-unmatch {
+                color: #be123c !important;
+            }
+            .dotted-input {
+                color: #000000 !important;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
+            }
+        }
+    </style>
+</head>
+<body class="py-4 px-2 sm:px-5 pb-16">
+
+    <!-- Thanh công cụ hỗ trợ học sinh & giáo viên (Ẩn khi in) -->
+    <div class="max-w-5xl mx-auto mb-4 bg-white rounded-xl border border-teal-200 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-3">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-teal-600 text-white font-bold text-sm shrink-0">
+                SGK
+            </span>
+            <div>
+                <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight">
+                    Phiếu thực hành trực tuyến (Mẫu SGK Kết nối tri thức)
+                </h1>
+                <p class="text-xs text-slate-500">
+                    Điền trực tiếp vào vị trí dấu <strong class="text-teal-700">?</strong> và bấm vào ô cột <strong class="text-teal-700">(3)</strong> hoặc <strong class="text-teal-700">(4)</strong> để đánh dấu
+                </p>
+            </div>
+        </div>
+
+        <!-- Bộ đếm nhanh & nút thao tác -->
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+            <div class="flex items-center gap-2 bg-teal-50 border border-teal-200 px-3 py-1.5 rounded-lg text-xs font-semibold">
+                <span class="text-slate-600">Đã chọn: <strong id="top-progress" class="text-teal-800">0/10</strong></span>
+                <span class="text-slate-300">|</span>
+                <span class="text-emerald-700">Trùng khớp: <strong id="top-match">0</strong></span>
+                <span class="text-slate-300">|</span>
+                <span class="text-rose-700">Không trùng: <strong id="top-unmatch">0</strong></span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <button type="button" id="btn-copy"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-teal-600 text-white hover:bg-teal-700 transition cursor-pointer shadow-xs">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    Sao chép nộp bài
+                </button>
+
+                <button type="button" id="btn-print"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                    In / Lưu PDF
+                </button>
+
+                <button type="button" id="btn-reset" title="Làm lại từ đầu"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition cursor-pointer">
+                    Làm lại
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TỜ PHIẾU MẪU SGK KẾT NỐI TRI THỨC VỚI CUỘC SỐNG -->
+    <div class="sgk-sheet max-w-5xl mx-auto bg-white shadow-md border border-slate-300 rounded-sm p-4 sm:p-8">
+
+        <!-- Phần đầu trang giống hệt mẫu SGK -->
+        <div class="space-y-2 mb-3 text-sm sm:text-[15px] text-slate-900">
+            <!-- Dòng 1: Trường ... Lớp ... Họ và tên -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-baseline">
+                <div class="md:col-span-5 flex items-baseline gap-1.5">
+                    <label for="input-school" class="shrink-0 font-normal">Trường:</label>
+                    <input type="text" id="input-school" placeholder=".................................................."
+                        class="dotted-input w-full text-sm sm:text-[15px]">
+                </div>
+                <div class="md:col-span-3 flex items-baseline gap-1.5">
+                    <label for="input-class" class="shrink-0 font-normal">Lớp:</label>
+                    <input type="text" id="input-class" placeholder="........................"
+                        class="dotted-input w-full text-sm sm:text-[15px]">
+                </div>
+                <div class="md:col-span-4 flex items-baseline gap-1.5">
+                    <label for="input-name" class="shrink-0 font-normal">Họ và tên:</label>
+                    <input type="text" id="input-name" placeholder="........................................"
+                        class="dotted-input w-full text-sm sm:text-[15px]">
+                </div>
+            </div>
+
+            <!-- Dòng 2: Thời gian thực hiện từ ... đến: ... -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-baseline">
+                <div class="sm:col-span-7 flex items-baseline gap-1.5">
+                    <label for="input-from" class="shrink-0 font-normal">Thời gian thực hiện từ</label>
+                    <input type="text" id="input-from" placeholder=".................................................."
+                        class="dotted-input w-full text-sm sm:text-[15px]">
+                </div>
+                <div class="sm:col-span-5 flex items-baseline gap-1.5">
+                    <label for="input-to" class="shrink-0 font-normal">đến:</label>
+                    <input type="text" id="input-to" placeholder=".................................................."
+                        class="dotted-input w-full text-sm sm:text-[15px]">
+                </div>
+            </div>
+        </div>
+
+        <!-- Khung cuộn ngang trên màn hình điện thoại nhỏ để giữ nguyên 100% cấu trúc cột SGK -->
+        <div class="overflow-x-auto relative">
+            <table class="sgk-table text-xs sm:text-[14px] leading-snug min-w-[720px]">
+                <!-- Phần đầu bảng 2 tầng giống hệt ảnh SGK -->
+                <thead>
+                    <tr class="sgk-header-bg font-bold text-center">
+                        <th colspan="2" rowspan="2" class="w-[34%]">
+                            Đặc điểm<br>của bản thân<br>(1)
+                        </th>
+                        <th rowspan="2" class="w-[42%]">
+                            Đặc điểm và yêu cầu nghề<br>nghiệp lĩnh vực<br>kĩ thuật, công nghệ<br>(2)
+                        </th>
+                        <th colspan="2" class="w-[24%] py-1.5">
+                            Mức độ phù hợp
+                        </th>
+                    </tr>
+                    <tr class="sgk-header-bg font-bold text-center">
+                        <th class="w-[12%] py-1.5">
+                            Trùng khớp<br>(3)
+                        </th>
+                        <th class="w-[12%] py-1.5">
+                            Không trùng<br>khớp<br>(4)
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody id="sgk-table-body" class="relative">
+                    <!-- Nội dung các hàng sẽ được render chuẩn xác bởi JavaScript -->
+                </tbody>
+            </table>
+
+            <!-- Watermark chìm mô phỏng trang SGK -->
+            <div class="sgk-watermark" aria-hidden="true">
+                <div class="text-4xl sm:text-6xl font-black tracking-widest uppercase text-teal-900">KẾT NỐI TRI THỨC</div>
+                <div class="text-2xl sm:text-4xl font-bold tracking-widest uppercase text-teal-900 mt-2">VỚI CUỘC SỐNG</div>
+            </div>
+        </div>
+
+        <!-- Dòng Kết luận bên dưới bảng giống hệt SGK -->
+        <div class="mt-3 pt-1 text-sm sm:text-[15px] text-slate-900 space-y-2">
+            <div class="flex flex-col sm:flex-row sm:items-baseline gap-1.5">
+                <label for="input-conclusion" class="shrink-0">
+                    <strong class="font-bold">Kết luận:</strong> Mức độ phù hợp:
+                </label>
+                <div class="flex-1 flex items-center gap-2">
+                    <input type="text" id="input-conclusion"
+                        placeholder="? (Nhập kết luận của em hoặc bấm nút gợi ý bên phải)"
+                        class="dotted-input w-full text-sm sm:text-[15px]">
+                    <button type="button" id="btn-suggest"
+                        class="no-print shrink-0 text-xs font-semibold px-2.5 py-1 rounded bg-teal-50 text-teal-700 border border-teal-300 hover:bg-teal-100 transition cursor-pointer">
+                        Gợi ý kết luận
+                    </button>
+                </div>
+            </div>
+
+            <!-- Khung phân tích nhanh hiển thị khi học sinh đã chọn tiêu chí (ẩn khi in) -->
+            <div id="live-feedback" class="no-print hidden rounded-lg bg-teal-50/80 border border-teal-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 flex items-start gap-2.5">
+                <span class="text-teal-600 font-bold text-base leading-none mt-0.5">💡</span>
+                <div id="live-feedback-text" class="leading-relaxed"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hộp thoại xác nhận làm lại (Thay thế confirm()) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-3">
+            <h4 class="text-base font-bold text-slate-900">Xác nhận làm lại từ đầu?</h4>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Toàn bộ nội dung đã điền và các dấu chọn trong bảng sẽ được xóa để làm mới. Em chắc chắn muốn tiếp tục chứ?
+            </p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="confirm-cancel" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+                    Hủy
+                </button>
+                <button type="button" id="confirm-ok" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 cursor-pointer">
+                    Đồng ý xóa
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thông báo nổi Toast (Thay thế alert()) -->
+    <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 no-print">
+        <div class="bg-slate-900 text-white px-4 py-2.5 rounded-lg shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2">
+            <span id="toast-icon" class="text-emerald-400 font-bold">✓</span>
+            <span id="toast-msg">Đã sao chép kết quả!</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Cấu trúc chuẩn 100% theo bảng SGK Kết nối tri thức với cuộc sống
+         */
+        const SGK_ROWS = [
+            // Nhóm 1: Năng lực (5 hàng)
+            {
+                id: 1,
+                group: 'Năng lực',
+                groupRowspan: 5,
+                col1Title: 'Có hiểu biết về lĩnh vực',
+                col1Placeholder: '? (VD: Cơ khí, điện tử, CNTT...)',
+                col2Title: 'Có hiểu biết các nguyên lí cơ bản của kĩ thuật, công nghệ:',
+                col2Placeholder: '? (Tự nhận xét mức độ hiểu biết)'
+            },
+            {
+                id: 2,
+                group: null,
+                col1Title: 'Kĩ năng nổi trội',
+                col1Placeholder: '? (VD: Lắp ráp, sửa chữa, lập trình...)',
+                col2Title: 'Biết cách sử dụng các phương tiện, thiết bị kĩ thuật, công nghệ:',
+                col2Placeholder: '? (Tự nhận xét khả năng sử dụng)'
+            },
+            {
+                id: 3,
+                group: null,
+                col1Title: 'Khả năng làm việc trong tập thể',
+                col1Placeholder: '? (VD: Hòa đồng, phối hợp tốt...)',
+                col2Title: 'Có khả năng làm việc độc lập, làm việc theo nhóm:',
+                col2Placeholder: '? (Tự nhận xét của bản thân)'
+            },
+            {
+                id: 4,
+                group: null,
+                col1Title: 'Năng lực học các môn',
+                col1Placeholder: '? (VD: Toán, Lí, Tin học, Ngoại ngữ...)',
+                col2Title: 'Có khả năng học tập ngoại ngữ, tin học và các môn học thuộc lĩnh vực khoa học tự nhiên:',
+                col2Placeholder: '? (Tự nhận xét kết quả học tập)'
+            },
+            {
+                id: 5,
+                group: null,
+                col1Title: 'Khả năng trong học tập, nghiên cứu',
+                col1Placeholder: '? (VD: Chăm chỉ tìm tòi, khám phá...)',
+                col2Title: 'Có năng lực tự học, tự nghiên cứu:',
+                col2Placeholder: '? (Tự nhận xét của bản thân)'
+            },
+
+            // Nhóm 2: Sở thích (3 hàng)
+            {
+                id: 6,
+                group: 'Sở thích',
+                groupRowspan: 3,
+                col1Title: 'Loại công việc yêu thích:',
+                col1Placeholder: '? (VD: Thiết kế, lắp đặt, lập trình...)',
+                col2Title: 'Vận hành, thiết kế, sửa chữa máy móc; thiết bị công nghệ:',
+                col2Placeholder: '? (Có yêu thích hay không)'
+            },
+            {
+                id: 7,
+                group: null,
+                col1Title: 'Đối tượng lao động yêu thích:',
+                col1Placeholder: '? (VD: Máy móc, thiết bị, phần mềm...)',
+                col2Title: 'Trực tiếp tạo ra các thành phẩm kĩ thuật, công nghệ:',
+                col2Placeholder: '? (Có yêu thích hay không)'
+            },
+            {
+                id: 8,
+                group: null,
+                col1Title: 'Môi trường làm việc yêu thích:',
+                col1Placeholder: '? (VD: Nhà xưởng, phòng lab, văn phòng...)',
+                col2Title: 'Môi trường làm việc có tính kỉ luật cao, ngăn nắp, hệ thống:',
+                col2Placeholder: '? (Có phù hợp sở thích không)'
+            },
+
+            // Nhóm 3: Cá tính (1 hàng)
+            {
+                id: 9,
+                group: 'Cá tính',
+                groupRowspan: 1,
+                type: 'personality',
+                col1Title: 'Ghi 5 nét cá tính đặc trưng, nổi bật:',
+                col2Title: 'Yêu cầu phẩm chất:',
+                col2Bullets: [
+                    'Kiên trì, cần cù chịu khó;',
+                    'Tính kỉ luật cao;',
+                    'Ý thức trách nhiệm;',
+                    'Thận trọng;',
+                    'Tuân thủ các quy trình.'
+                ]
+            },
+
+            // Nhóm 4: Bối cảnh gia đình (1 hàng)
+            {
+                id: 10,
+                group: 'Bối cảnh gia đình',
+                groupRowspan: 1,
+                type: 'family',
+                col1Title: 'Điều kiện kinh tế gia đình:',
+                col1Placeholder: '? (VD: Ổn định / Khá / Khó khăn...)',
+                col2Title: 'Yêu cầu thời gian, chi phí đào tạo:'
+            }
+        ];
+
+        const STORAGE_KEY = 'sgk_kntt_career_table_v2';
+
+        let formData = {
+            school: '',
+            className: '',
+            studentName: '',
+            dateFrom: '',
+            dateTo: '',
+            col1Inputs: {}, // { 1: '...', 2: '...' }
+            col2Inputs: {}, // { 1: '...', 2: '...' }
+            traits: ['', '', '', '', ''], // 5 nét cá tính hàng 9
+            training: {
+                trungCap: '',
+                caoDang: '',
+                daiHoc: ''
+            },
+            checks: {}, // { 1: 'match' | 'unmatch' }
+            conclusion: ''
+        };
+
+        /**
+         * Tải dữ liệu lưu tạm từ trình duyệt
+         */
+        function loadFormData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    formData = {
+                        ...formData,
+                        ...parsed,
+                        col1Inputs: parsed.col1Inputs || {},
+                        col2Inputs: parsed.col2Inputs || {},
+                        traits: Array.isArray(parsed.traits) && parsed.traits.length === 5 ? parsed.traits : ['', '', '', '', ''],
+                        training: { trungCap: '', caoDang: '', daiHoc: '', ...(parsed.training || {}) },
+                        checks: parsed.checks || {}
+                    };
+                }
+            } catch (e) {
+                console.error('Lỗi đọc dữ liệu:', e);
+            }
+        }
+
+        function saveFormData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
+            } catch (e) {
+                console.error('Lỗi lưu dữ liệu:', e);
+            }
+        }
+
+        function escapeAttr(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        /**
+         * Hiển thị thông báo nhanh (Toast)
+         */
+        let toastTimeout = null;
+        function showToast(msg, ok = true) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const text = document.getElementById('toast-msg');
+
+            text.textContent = msg;
+            icon.textContent = ok ? '✓' : '!';
+            icon.className = ok ? 'text-emerald-400 font-bold' : 'text-amber-400 font-bold';
+
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2800);
+        }
+
+        /**
+         * Render toàn bộ các hàng của bảng SGK
+         */
+        function renderTableBody() {
+            const tbody = document.getElementById('sgk-table-body');
+            let html = '';
+
+            SGK_ROWS.forEach((row) => {
+                const checkVal = formData.checks[row.id] || '';
+                const isMatch = checkVal === 'match';
+                const isUnmatch = checkVal === 'unmatch';
+
+                // Cột nhóm gộp dọc bên trái (Năng lực / Sở thích / Cá tính / Bối cảnh gia đình)
+                const groupCell = row.group
+                    ? `<td rowspan="${row.groupRowspan}" class="font-bold text-center bg-white/70 text-slate-900 w-[13%]">${row.group}</td>`
+                    : '';
+
+                // Nội dung Cột (1): Đặc điểm của bản thân
+                let col1Content = '';
+                if (row.type === 'personality') {
+                    col1Content = `
+                        <div class="text-center font-medium text-slate-900 mb-1.5">${row.col1Title}</div>
+                        <div class="space-y-1">
+                            ${[0, 1, 2, 3, 4].map(idx => `
+                                <div class="flex items-center gap-1">
+                                    <span class="text-xs font-semibold text-teal-800 w-3.5 shrink-0">${idx + 1}.</span>
+                                    <input type="text"
+                                        data-trait="${idx}"
+                                        value="${escapeAttr(formData.traits[idx])}"
+                                        placeholder="? Nét cá tính ${idx + 1}"
+                                        class="trait-field cell-input py-0.5 text-xs">
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    col1Content = `
+                        <div class="text-center font-medium text-slate-900 mb-1.5">${row.col1Title}</div>
+                        <textarea rows="2"
+                            data-col="1"
+                            data-id="${row.id}"
+                            placeholder="${escapeAttr(row.col1Placeholder)}"
+                            class="cell-input text-center">${escapeAttr(formData.col1Inputs[row.id] || '')}</textarea>
+                    `;
+                }
+
+                // Nội dung Cột (2): Đặc điểm và yêu cầu nghề nghiệp
+                let col2Content = '';
+                if (row.type === 'personality') {
+                    col2Content = `
+                        <div class="font-medium text-slate-900 mb-1">${row.col2Title}</div>
+                        <ul class="space-y-0.5 text-slate-800 pl-1">
+                            ${row.col2Bullets.map(b => `<li>– ${b}</li>`).join('')}
+                        </ul>
+                    `;
+                } else if (row.type === 'family') {
+                    col2Content = `
+                        <div class="font-medium text-slate-900 mb-1.5">${row.col2Title}</div>
+                        <div class="space-y-1.5 text-xs sm:text-[13px]">
+                            <div class="flex items-center gap-1.5">
+                                <span class="shrink-0 font-medium text-slate-800 w-20">Trung cấp:</span>
+                                <input type="text" data-train="trungCap" value="${escapeAttr(formData.training.trungCap)}"
+                                    placeholder="? (1–2 năm, chi phí thấp)"
+                                    class="train-field cell-input py-0.5 text-xs">
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="shrink-0 font-medium text-slate-800 w-20">Cao đẳng:</span>
+                                <input type="text" data-train="caoDang" value="${escapeAttr(formData.training.caoDang)}"
+                                    placeholder="? (2,5–3 năm, chi phí TB)"
+                                    class="train-field cell-input py-0.5 text-xs">
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="shrink-0 font-medium text-slate-800 w-20">Đại học:</span>
+                                <input type="text" data-train="daiHoc" value="${escapeAttr(formData.training.daiHoc)}"
+                                    placeholder="? (4–5 năm, chi phí khá/cao)"
+                                    class="train-field cell-input py-0.5 text-xs">
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    col2Content = `
+                        <div class="text-center font-medium text-slate-900 mb-1.5">${row.col2Title}</div>
+                        <textarea rows="2"
+                            data-col="2"
+                            data-id="${row.id}"
+                            placeholder="${escapeAttr(row.col2Placeholder)}"
+                            class="cell-input text-center">${escapeAttr(formData.col2Inputs[row.id] || '')}</textarea>
+                    `;
+                }
+
+                html += `
+                    <tr>
+                        ${groupCell}
+                        <td class="w-[21%] align-middle">${col1Content}</td>
+                        <td class="w-[42%] align-middle">${col2Content}</td>
+                        <td class="check-cell text-center w-[12%]" data-row-id="${row.id}" data-type="match" title="Bấm để chọn Trùng khớp">
+                            <div class="check-box-circle ${isMatch ? 'active-match' : 'text-slate-400'}">
+                                ${isMatch ? '✓' : '?'}
+                            </div>
+                        </td>
+                        <td class="check-cell text-center w-[12%]" data-row-id="${row.id}" data-type="unmatch" title="Bấm để chọn Không trùng khớp">
+                            <div class="check-box-circle ${isUnmatch ? 'active-unmatch' : 'text-slate-400'}">
+                                ${isUnmatch ? '✕' : '?'}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            // Hàng Tổng cộng cuối bảng giống hệt SGK
+            const counts = getCounts();
+            html += `
+                <tr class="font-bold bg-teal-50/40">
+                    <td colspan="3" class="text-center py-2.5 text-slate-900 text-sm sm:text-[15px]">
+                        Tổng cộng
+                    </td>
+                    <td id="cell-total-match" class="text-center py-2.5 text-emerald-700 text-base">
+                        ${counts.match} / 10
+                    </td>
+                    <td id="cell-total-unmatch" class="text-center py-2.5 text-rose-700 text-base">
+                        ${counts.unmatch} / 10
+                    </td>
+                </tr>
+            `;
+
+            tbody.innerHTML = html;
+            bindTableEvents();
+        }
+
+        /**
+         * Tính số lượng Trùng khớp / Không trùng khớp
+         */
+        function getCounts() {
+            const values = Object.values(formData.checks);
+            return {
+                answered: values.length,
+                match: values.filter(v => v === 'match').length,
+                unmatch: values.filter(v => v === 'unmatch').length
+            };
+        }
+
+        /**
+         * Tạo gợi ý kết luận dựa trên số tiêu chí trùng khớp
+         */
+        function buildSuggestion(matchCount, answeredCount) {
+            if (answeredCount === 0) {
+                return {
+                    shortText: '',
+                    detailHtml: 'Em hãy bấm chọn vào cột <strong>Trùng khớp (3)</strong> hoặc <strong>Không trùng khớp (4)</strong> ở từng hàng để hệ thống tự động tính tổng và gợi ý kết luận.'
+                };
+            }
+            if (matchCount >= 8) {
+                return {
+                    shortText: `Rất phù hợp với lĩnh vực kĩ thuật, công nghệ (${matchCount}/10 tiêu chí trùng khớp).`,
+                    detailHtml: `<strong>Mức độ: Rất phù hợp (${matchCount}/10 trùng khớp).</strong> Em có đầy đủ tố chất, niềm yêu thích kĩ thuật và tính kỉ luật cao để theo đuổi các ngành nghề kĩ thuật, công nghệ.`
+                };
+            }
+            if (matchCount >= 5) {
+                return {
+                    shortText: `Phù hợp ở mức khá với lĩnh vực kĩ thuật, công nghệ (${matchCount}/10 tiêu chí trùng khớp), cần rèn luyện thêm một số kĩ năng.`,
+                    detailHtml: `<strong>Mức độ: Phù hợp ở mức khá (${matchCount}/10 trùng khớp).</strong> Em có nhiều điểm tương đồng với yêu cầu nghề nghiệp nhưng vẫn còn vài tiêu chí chưa trùng khớp cần tiếp tục rèn luyện.`
+                };
+            }
+            return {
+                shortText: `Mức độ phù hợp với lĩnh vực kĩ thuật, công nghệ chưa cao (${matchCount}/10 tiêu chí trùng khớp), cần cân nhắc hoặc rèn luyện thêm.`,
+                detailHtml: `<strong>Mức độ: Chưa thực sự phù hợp (${matchCount}/10 trùng khớp).</strong> Em nên trao đổi thêm với thầy cô, gia đình hoặc khám phá thêm các lĩnh vực nghề nghiệp phù hợp với thế mạnh của bản thân.`
+            };
+        }
+
+        /**
+         * Cập nhật các bộ đếm tổng và phản hồi trực quan
+         */
+        function updateSummaryUI() {
+            const { answered, match, unmatch } = getCounts();
+
+            document.getElementById('top-progress').textContent = `${answered}/10`;
+            document.getElementById('top-match').textContent = match;
+            document.getElementById('top-unmatch').textContent = unmatch;
+
+            const cellMatch = document.getElementById('cell-total-match');
+            const cellUnmatch = document.getElementById('cell-total-unmatch');
+            if (cellMatch) cellMatch.textContent = `${match} / 10`;
+            if (cellUnmatch) cellUnmatch.textContent = `${unmatch} / 10`;
+
+            const feedbackBox = document.getElementById('live-feedback');
+            const feedbackText = document.getElementById('live-feedback-text');
+            if (answered > 0) {
+                const sug = buildSuggestion(match, answered);
+                feedbackText.innerHTML = sug.detailHtml;
+                feedbackBox.classList.remove('hidden');
+            } else {
+                feedbackBox.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Gắn sự kiện tương tác trong bảng
+         */
+        function bindTableEvents() {
+            // Bấm chọn ô cột (3) hoặc (4)
+            document.querySelectorAll('.check-cell').forEach(cell => {
+                cell.addEventListener('click', () => {
+                    const rowId = Number(cell.dataset.rowId);
+                    const type = cell.dataset.type;
+
+                    if (formData.checks[rowId] === type) {
+                        delete formData.checks[rowId];
+                    } else {
+                        formData.checks[rowId] = type;
+                    }
+
+                    saveFormData();
+                    renderTableBody();
+                    updateSummaryUI();
+                });
+            });
+
+            // Ô nhập ở cột (1) và cột (2)
+            document.querySelectorAll('textarea.cell-input').forEach(textarea => {
+                textarea.addEventListener('input', (e) => {
+                    const col = e.target.dataset.col;
+                    const id = e.target.dataset.id;
+                    if (col === '1') {
+                        formData.col1Inputs[id] = e.target.value;
+                    } else {
+                        formData.col2Inputs[id] = e.target.value;
+                    }
+                    saveFormData();
+                });
+            });
+
+            // 5 ô nhập nét cá tính
+            document.querySelectorAll('.trait-field').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const idx = Number(e.target.dataset.trait);
+                    formData.traits[idx] = e.target.value;
+                    saveFormData();
+                });
+            });
+
+            // 3 ô nhập thời gian, chi phí đào tạo
+            document.querySelectorAll('.train-field').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const key = e.target.dataset.train;
+                    formData.training[key] = e.target.value;
+                    saveFormData();
+                });
+            });
+        }
+
+        /**
+         * Tạo nội dung văn bản tổng hợp để học sinh sao chép gửi giáo viên
+         */
+        function generateSubmissionText() {
+            const { match, unmatch, answered } = getCounts();
+            const sug = buildSuggestion(match, answered);
+            const finalConclusion = formData.conclusion.trim() || sug.shortText || '(Chưa ghi kết luận)';
+
+            const lines = [
+                '📋 BẢNG ĐÁNH GIÁ MỨC ĐỘ PHÙ HỢP NGHỀ NGHIỆP LĨNH VỰC KĨ THUẬT, CÔNG NGHỆ',
+                `• Trường: ${formData.school || '....................'} | Lớp: ${formData.className || '..........'}`,
+                `• Họ và tên học sinh: ${formData.studentName || '........................................'}`,
+                `• Thời gian thực hiện: từ ${formData.dateFrom || '..........'} đến ${formData.dateTo || '..........'}`,
+                '--------------------------------------------------'
+            ];
+
+            SGK_ROWS.forEach((row) => {
+                const status = formData.checks[row.id] === 'match'
+                    ? '[✓] Trùng khớp'
+                    : formData.checks[row.id] === 'unmatch'
+                        ? '[✕] Không trùng khớp'
+                        : '[ ] Chưa chọn';
+
+                let detailSelf = '';
+                if (row.type === 'personality') {
+                    const tList = formData.traits.map(t => t.trim()).filter(Boolean);
+                    detailSelf = tList.length ? tList.join('; ') : '(Chưa điền)';
+                } else {
+                    detailSelf = (formData.col1Inputs[row.id] || '').trim() || '(Chưa điền)';
+                }
+
+                lines.push(`${row.id}. ${row.col1Title}: ${detailSelf} => ${status}`);
+            });
+
+            lines.push('--------------------------------------------------');
+            lines.push(`• Tổng cộng: Trùng khớp: ${match}/10 | Không trùng khớp: ${unmatch}/10`);
+            lines.push(`• Kết luận: Mức độ phù hợp: ${finalConclusion}`);
+
+            return lines.join('\n');
+        }
+
+        /**
+         * Sao chép an toàn vào clipboard
+         */
+        function copyTextSafe(text) {
+            const el = document.createElement('textarea');
+            el.value = text;
+            el.style.position = 'fixed';
+            el.style.left = '-9999px';
+            document.body.appendChild(el);
+            el.select();
+            try {
+                document.execCommand('copy');
+                showToast('Đã sao chép kết quả bài làm! Em có thể dán gửi cho thầy/cô.');
+            } catch (err) {
+                showToast('Không thể sao chép tự động, vui lòng thử lại.', false);
+            }
+            document.body.removeChild(el);
+        }
+
+        /**
+         * Khởi tạo ứng dụng
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFormData();
+
+            const schoolEl = document.getElementById('input-school');
+            const classEl = document.getElementById('input-class');
+            const nameEl = document.getElementById('input-name');
+            const fromEl = document.getElementById('input-from');
+            const toEl = document.getElementById('input-to');
+            const conclusionEl = document.getElementById('input-conclusion');
+
+            schoolEl.value = formData.school;
+            classEl.value = formData.className;
+            nameEl.value = formData.studentName;
+            fromEl.value = formData.dateFrom;
+            toEl.value = formData.dateTo;
+            conclusionEl.value = formData.conclusion;
+
+            schoolEl.addEventListener('input', e => { formData.school = e.target.value; saveFormData(); });
+            classEl.addEventListener('input', e => { formData.className = e.target.value; saveFormData(); });
+            nameEl.addEventListener('input', e => { formData.studentName = e.target.value; saveFormData(); });
+            fromEl.addEventListener('input', e => { formData.dateFrom = e.target.value; saveFormData(); });
+            toEl.addEventListener('input', e => { formData.dateTo = e.target.value; saveFormData(); });
+            conclusionEl.addEventListener('input', e => { formData.conclusion = e.target.value; saveFormData(); });
+
+            renderTableBody();
+            updateSummaryUI();
+
+            // Nút gợi ý kết luận
+            document.getElementById('btn-suggest').addEventListener('click', () => {
+                const { match, answered } = getCounts();
+                if (answered === 0) {
+                    showToast('Em hãy chọn ít nhất 1 tiêu chí trong bảng trước nhé!', false);
+                    return;
+                }
+                const sug = buildSuggestion(match, answered);
+                formData.conclusion = sug.shortText;
+                conclusionEl.value = sug.shortText;
+                saveFormData();
+                showToast('Đã điền gợi ý kết luận vào phiếu!');
+            });
+
+            // Nút sao chép kết quả
+            document.getElementById('btn-copy').addEventListener('click', () => {
+                copyTextSafe(generateSubmissionText());
+            });
+
+            // Nút In / Lưu PDF
+            document.getElementById('btn-print').addEventListener('click', () => {
+                window.print();
+            });
+
+            // Xử lý hộp thoại Làm lại
+            const confirmModal = document.getElementById('confirm-modal');
+            document.getElementById('btn-reset').addEventListener('click', () => {
+                confirmModal.classList.remove('hidden');
+                confirmModal.classList.add('flex');
+            });
+
+            document.getElementById('confirm-cancel').addEventListener('click', () => {
+                confirmModal.classList.add('hidden');
+                confirmModal.classList.remove('flex');
+            });
+
+            document.getElementById('confirm-ok').addEventListener('click', () => {
+                formData = {
+                    school: '',
+                    className: '',
+                    studentName: '',
+                    dateFrom: '',
+                    dateTo: '',
+                    col1Inputs: {},
+                    col2Inputs: {},
+                    traits: ['', '', '', '', ''],
+                    training: { trungCap: '', caoDang: '', daiHoc: '' },
+                    checks: {},
+                    conclusion: ''
+                };
+                localStorage.removeItem(STORAGE_KEY);
+
+                schoolEl.value = '';
+                classEl.value = '';
+                nameEl.value = '';
+                fromEl.value = '';
+                toEl.value = '';
+                conclusionEl.value = '';
+
+                renderTableBody();
+                updateSummaryUI();
+
+                confirmModal.classList.add('hidden');
+                confirmModal.classList.remove('flex');
+                showToast('Đã xóa dữ liệu và làm mới phiếu!');
+            });
+        });
+    </script>
+</body>
+</html>
